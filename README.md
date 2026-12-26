@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/favicon.svg" width="88" height="88" alt="PageComet 图标" />
+  <img src="./public/pagecomet-icon.png" width="88" height="88" alt="PageComet 图标" />
 </p>
 
 # PageComet
@@ -163,7 +163,7 @@ content: {
 },
 ```
 
-仓库默认使用 PageComet 图标。需要换成个人标识时，替换 `public/favicon.svg`；`public/pagecomet-icon.png` 是用于项目资料和分享场景的 512 × 512 导出版本。
+仓库默认使用 PageComet 图标。需要换成个人标识时，替换 `public/favicon.svg`，它是适合标签页小尺寸的简化版；`public/pagecomet-icon.png` 是用于项目资料和分享场景的 512 × 512 完整标志。
 
 ### 2. 准备两个 Notion 内容源
 
