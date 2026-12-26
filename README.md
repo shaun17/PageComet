@@ -1,425 +1,321 @@
 <p align="center">
-  <img src="./public/pagecomet-icon.png" width="88" height="88" alt="PageComet 图标" />
+  <img src="public/pagecomet-icon.png" alt="PageComet 图标" width="148">
 </p>
 
-# PageComet
+<h1 align="center">PageComet</h1>
 
-一个可以直接 Fork 或克隆使用的开源个人网站模板：以 Notion 文章数据库和独立流水账数据库为内容源，由 Astro 在构建阶段生成完整静态页面，再通过 Cloudflare Pages Direct Upload 发布。
+<p align="center"><strong>在 Notion 里写，发布成自己的静态网站。</strong></p>
 
-> **交给 Agent：** 直接把 `https://github.com/shaun17/PageComet` 发给任意能读取仓库并操作终端的 Coding Agent，并告诉它“请按仓库里的 Agent 安装部署流程完成安装、配置、测试和发布”；它会执行可自动化步骤，只在 Notion、Cloudflare 授权和个人资料处向你索取必要输入。
+<p align="center">
+  开源个人网站模板：Notion 存内容，Astro 在构建时生成静态页面，<br>
+  再上传到 Cloudflare Pages。访客打开网站时不经过 Notion。
+</p>
 
-`PageComet` 由 Page 与 Comet 组成：把日常维护留在 Notion，把最终网站变成快速、独立且不暴露凭据的静态产物。
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-22.13%2B-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 22.13+">
+  <img src="https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro&logoColor=white" alt="Astro 7">
+  <a href="https://github.com/shaun17/PageComet/actions/workflows/fixture-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/shaun17/PageComet/fixture-ci.yml?branch=main&style=flat-square&label=tests" alt="测试状态"></a>
+  <img src="https://img.shields.io/badge/license-MIT-34C759?style=flat-square" alt="MIT License">
+</p>
 
-线上示例：[wenren.cc](https://wenren.cc)
+<p align="center">
+  <a href="https://wenren.cc">线上示例</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#配置参考">配置参考</a> ·
+  <a href="#部署">部署</a> ·
+  <a href="#开发">开发</a>
+</p>
 
-这个仓库同时是 Wenren 当前网站的生产代码和可复用模板。仓库只提交虚构的 Alice 配置与固定测试内容；个人域名、联系方式、Notion 页面映射、Token 和 Data Source ID 都不会进入 Git。
+## PageComet 是什么？
 
-## 先选择开始方式
+PageComet 是一个个人网站模板。文章写在 Notion 数据库里，随手记的短内容用 Notion 表单提交；运行一条命令，它会读取这些内容，把图片下载到本地，生成一套静态网页并上传到 Cloudflare Pages。
 
-| 目标 | 推荐入口 | 需要准备 |
-| --- | --- | --- |
-| 让 Agent 完成安装部署 | [Agent 自动安装部署](#agent-自动安装部署) | 一个能操作终端的 Agent；过程中提供 Notion 与 Cloudflare 授权 |
-| 先看看项目是否适合自己 | [零密钥快速预览](#零密钥快速预览) | Node.js 22.13 或更高版本 |
-| 自己从头配置生产站点 | [人工安装与部署](#人工安装与部署) | Node.js、Notion 工作区、Cloudflare 账户 |
-| 已经使用旧版 PageComet | [从旧版本升级](#从旧版本升级) | 现有本机配置和两个 Notion 内容源 |
+网站分四栏：职业经历、个人作品、文稿、流水账。前三栏是有独立页面的文章，流水账是集中在一页、按时间排列的短内容。
 
-### Agent 自动安装部署
+<p align="center">
+  <img src="docs/images/home.png" alt="PageComet 示例站首页" width="720">
+</p>
 
-将下面这段话连同仓库链接发给 Agent 即可：
+上图是仓库自带的示例内容。[wenren.cc](https://wenren.cc) 是用它搭建并加了个人功能的真实网站。
 
-```text
-请按照仓库 README 和 docs/agent-deploy.md，在我的环境中完成 PageComet 的安装、配置、测试与 Cloudflare Pages 发布。不要把任何密钥或个人配置提交到 Git；需要 Notion、Cloudflare 登录或个人资料时，只向我索取当前步骤必需的信息。完成后验证正式地址，并汇报测试、构建、部署和线上检查结果。
-```
+## 功能
 
-Agent 的完整执行顺序、暂停条件和完成标准见 [`docs/agent-deploy.md`](./docs/agent-deploy.md)。README 仍是配置字段、Notion schema 和安全规则的唯一事实来源；Agent 指南只负责把这些步骤按可执行顺序串起来。
+- **用 Notion 写作**：支持标题、列表、代码、表格、分栏、图片、视频、音频等常用块，完整列表见[支持的内容](#支持的内容)。
+- **表单发流水账**：在 Notion 表单里填一句话、传几张图就是一条，不用写标题、摘要或 Slug。长文字自动折叠，图片和视频始终可见。
+- **媒体存到自己的站点**：Notion 的图片链接会过期，构建时会把上传到 Notion 的媒体下载下来，随网站一起发布。下载过的文件有缓存，下次构建直接复用。
+- **站内链接自动改写**：文章之间的 Notion 页面链接会变成站内地址。
+- **外链摘要**：构建时读取正文外链的标题和简介。抓取失败时保留普通链接。
+- **Mermaid 图表**：代码块语言选 Mermaid，构建时直接画成 SVG。
+- **发布前检查**：字段不对、内容缺失或产物里出现密钥时，构建会停下来，线上网站保持原样。
+- **搜索与分享信息**：自动生成 sitemap、robots.txt、规范地址、分享卡片和结构化数据。
+- **浅色与深色**：跟随系统外观切换。
 
-Agent 可以自动完成仓库克隆、依赖安装、本机文件初始化、配置校验、测试、构建、Cloudflare Pages 创建与发布。以下步骤可能需要你亲自授权或提供信息：
+## 安装
 
-- 登录自己的 Notion 和 Cloudflare 账户；
-- 确认站点名称、域名、简介和联系方式；
-- 创建或确认两个 Notion Data Source、私有 Form 与只读 Integration；
-- 授权 Cloudflare OAuth，或以安全方式提供 API Token；
-- 添加自定义域名和修改 DNS。
+需要 Git 和 Node.js 22.13 或更高版本。预览示例站不需要 Notion 或 Cloudflare 账号：
 
-这些是账户所有权边界，不应通过把密码或密钥粘贴到公开聊天中绕过。没有浏览器或账户操作能力的 Agent 会在对应步骤停下并给出最小人工操作说明，完成授权后继续执行。
-
-### 零密钥快速预览
-
-仓库提供 `.nvmrc` 和完整 fixture，不需要 `.env`、Notion 或 Cloudflare 账号：
-
-```bash
-git clone https://github.com/shaun17/PageComet.git pagecomet
-cd pagecomet
-nvm use
+```sh
+git clone https://github.com/shaun17/PageComet.git
+cd PageComet
 npm ci
 npm run dev:fixture
 ```
 
-打开终端显示的本地地址即可。`dev:fixture` 使用仓库内的文章、流水账和媒体夹具，不读取 `.env`，也不访问 Notion。
+打开终端里显示的地址，就能看到上图的示例站。使用 nvm 时，可以先运行 `nvm install`，它会按 `.nvmrc` 安装对应版本。
 
-接入自己的内容需要完成四件事：
+### 交给 Agent
 
-1. 复制并填写本机站点配置；
-2. 在 Notion 创建文章数据库和独立流水账数据库；
-3. 为流水账数据库添加一个私有 Form 视图；
-4. 填写 `.env`，完成真实构建并部署。
-
-这里的“即开即用”分为两层：工程和 fixture 可以零配置启动；真实生产内容采用引导式配置，需要在自己的 Notion 工作区建立两套 schema 与 Form。仓库目前不附带可复制的 Notion 模板，也不会在未授权时改动使用者的工作区。
-
-## 项目能力
-
-- 四栏首页：职业经历、个人作品、文稿、流水账；
-- 文章内容生成分类目录和 `/<category>/<slug>/` 静态详情页；
-- 首页的流水账栏只保留 `/journal/` 入口，不展示条目目录；
-- 流水账集中平铺展示，不生成单条详情页或永久链接；
-- 长文本按真实渲染高度自动折叠，图片、视频、音频和嵌入素材始终可见；
-- 文章数据库与流水账数据库使用独立 schema、模型和读取器；
-- Notion schema、必填内容、Slug、分类和发布状态在构建前严格校验；
-- 支持段落、标题、列表、待办、折叠、引用、代码、表格、分栏、图片、视频、音频和书签等常用 Notion 块；
-- Notion 页面内链自动改写为站内路由，可配置迁移前的旧页面 ID；
-- Notion 临时媒体在构建时下载到本地，并使用内容哈希命名；
-- 外链摘要带并发限制、磁盘缓存、私网拦截和失败降级；
-- 最终输出完全静态，访客访问时不依赖 Notion、Node.js 或数据库。
-
-## 工作原理
-
-```mermaid
-flowchart LR
-  A["Notion 文章数据库"] --> B["文章属性与 Page 正文解析"]
-  C["Notion 流水账数据库 + Form"] --> D["属性型时间流解析"]
-  E["公网网页与媒体"] --> F["安全抓取与媒体本地化"]
-  B --> G["统一内容校验与内链改写"]
-  D --> G
-  F --> G
-  G --> H["Astro 静态生成"]
-  H --> I["dist 产物与凭据扫描"]
-  I --> J["Wrangler Direct Upload"]
-  J --> K["Cloudflare Pages CDN"]
-```
-
-Notion Form 只负责作者录入。正式网站在构建时并行读取两个 Data Source；线上没有常驻服务端，也不会把 Notion Token 发送给 Cloudflare 或浏览器。
-
-### 使用的服务
-
-| 服务 | 阶段 | 用途 | 是否必需 |
-| --- | --- | --- | --- |
-| Notion Form | 内容维护 | 快速提交文字和媒体到流水账数据库 | 使用流水账录入时需要 |
-| Notion API `2026-03-11` | 生产构建 | 读取两个 Data Source、页面属性和文章正文块 | 使用真实内容时必需 |
-| 外部网页与媒体源 | 生产构建 | 下载媒体、读取外链摘要 | 按内容决定 |
-| Cloudflare Pages | 部署与访问 | 托管和分发 `dist/` | 默认部署方式必需 |
-| YouTube / Vimeo / Loom | 访客访问 | 播放受信任的视频嵌入 | 仅对应内容使用时需要 |
-
-## 人工安装与部署
-
-下面是人类可以逐步执行、Agent 也可以直接遵循的生产配置主线。开始前需要：
-
-- Git；
-- Node.js 22.13 或更高版本；
-- 可以创建 Integration 与数据库的 Notion 工作区；
-- 一个 Cloudflare 账户。
-
-先克隆仓库并安装锁定版本的依赖：
-
-```bash
-git clone https://github.com/shaun17/PageComet.git pagecomet
-cd pagecomet
-nvm use
-npm ci
-npm test
-```
-
-此时 `npm test` 只使用虚构配置和 fixture，用来确认本机环境与项目基线正常。
-
-### 1. 创建本机站点配置
-
-复制示例，再编辑被 Git 忽略的本机文件：
-
-```bash
-cp site.config.example.mjs site.config.mjs
-```
-
-`site.config.example.mjs` 始终保持 Alice、`example.com` 和空页面映射。不要使用 `git add -f` 强制提交个人 `site.config.mjs`。
-
-| 配置 | 用途 |
-| --- | --- |
-| `locale` | HTML 页面语言和数字格式 |
-| `timeZone` | 有效的 IANA 时区，例如 `Asia/Shanghai`；决定流水账创建时间的日期归属和展示 |
-| `origin` | 正式 HTTPS 地址；无自定义域名时填写 `https://<项目名>.pages.dev` |
-| `brand` | 品牌名、浏览器标题、分享标题、页首身份和默认描述 |
-| `home` | 首页标题、分类链接和个人简介 |
-| `contacts` | 联系方式；`external` 决定是否打开新标签页 |
-| `categories` | 四栏名称、说明、顺序和 Notion Select 映射 |
-| `designCredit` | 页脚设计灵感致谢 |
-| `features.linkPreviews` | 是否在生产构建时抓取正文外链摘要 |
-| `content.legacyPageAliases` | 可选的“旧 Notion 页面 ID → 当前页面 ID”映射 |
-
-`career`、`works`、`writing`、`journal` 是固定路由键，不要修改。显示名称可以调整；前三类的 `notionOption` 必须与文章数据库的 `分类` 选项一致。示例中的 `journal.notionOption` 只用于识别尚未迁出的旧数据；独立流水账数据库不需要 `分类` 字段。
-
-没有迁移过 Notion 页面时，把旧页面别名留空：
-
-```js
-content: {
-  legacyPageAliases: {},
-},
-```
-
-仓库默认使用 PageComet 图标。需要换成个人标识时，替换 `public/favicon.svg`，它是适合标签页小尺寸的简化版；`public/pagecomet-icon.png` 是用于项目资料和分享场景的 512 × 512 完整标志。
-
-### 2. 准备两个 Notion 内容源
-
-Notion 的 Database 是容器，Data Source 保存 schema 和记录。本项目需要两个独立 Data Source ID，而不是浏览器地址中的 Database ID。可参考 [Notion：Working with databases](https://developers.notion.com/guides/data-apis/working-with-databases) 和 [Query a data source](https://developers.notion.com/reference/query-a-data-source)。
-
-#### 2.1 文章数据库
-
-创建一个全页数据库，并按下表配置字段。所有字段都必须存在；“记录必填”表示每条已发布文章是否必须填写值。
-
-| 字段 | Notion 类型 | 记录必填 | 规则或选项 |
-| --- | --- | --- | --- |
-| `标题` | Title | 是 | 1–100 个字符 |
-| `Slug` | Text | 是 | 小写字母、数字和中划线，最长 80 个字符，全站唯一 |
-| `分类` | Select | 是 | 对应 `career`、`works`、`writing` 的三个 `notionOption` |
-| `状态` | Select | 是 | `草稿`、`已发布`、`归档` |
-| `摘要` | Text | 是 | 1–200 个字符 |
-| `发布日期` | Date | 是 | 用于展示和排序 |
-| `排序` | Number | 否 | 0–9999，数字越小越靠前 |
-| `置顶` | Checkbox | 否 | 置顶内容优先 |
-| `外部链接` | URL | 否 | 仅允许 HTTP(S) |
-| `GitHub 仓库` | URL | 否 | 必须是 `https://github.com/owner/repository` 仓库根地址 |
-| `标签` | Multi-select | 否 | 可自由添加 |
-| `封面` | Files & media | 否 | 构建时下载为本地静态资源 |
-
-每条记录的 Page 正文就是文章正文。只有 `状态 = 已发布` 的页面会生成路由，顺序为：置顶 → 人工排序 → 发布日期 → 最后编辑时间。
-
-文章数据库不再承载流水账。新建数据库时不需要“流水账”分类选项；如果旧数据库仍存在已发布流水账，正式构建会主动失败，避免同一内容从两个模型重复输出。
-
-#### 2.2 独立流水账数据库
-
-再创建一个全页数据库，字段名称和类型必须完全一致：
-
-| 字段 | Notion 类型 | 日常填写 | 行为 |
-| --- | --- | --- | --- |
-| `内容` | Title | 必填 | 显示为普通正文，不显示成文章标题 |
-| `补充内容` | Text | 可选 | 换行会拆成独立段落，并保留富文本链接与样式 |
-| `素材` | Files & media | 可选 | 可上传多张图片、视频或音频，按上传顺序展示 |
-| `嵌入链接` | URL | 可选 | 必须是 HTTPS；用于 YouTube、Vimeo、Loom 等嵌入或普通外链 |
-| `发布时间` | Date | 可选 | 迁移旧内容或手动指定日期时使用 |
-| `创建时间` | Created time | 自动 | `发布时间` 为空时，按站点 `timeZone` 展示和排序 |
-| `隐藏` | Checkbox | 不填写 | 勾选后不进入网站 |
-
-每条 Form 响应在 Notion 底层仍是一条数据库 Page，但网站只读取上述属性，不读取 Page 正文。日常发布无需创建 Slug、摘要、分类或状态，也无需打开详情页编辑。
-
-流水账允许为空；文章数据库默认至少需要一条已发布文章，防止权限错误把生产站点覆盖为空。
-
-#### 2.3 创建私有 Form
-
-Notion 支持从现有数据库新增 Form 视图。打开流水账数据库，点击视图栏的 `+`，选择 `Form`，命名为“发一条”，并按顺序保留四个问题：
-
-1. `内容`：必填；
-2. `补充内容`：可选；
-3. `素材`：可选；
-4. `嵌入链接`：可选。
-
-`发布时间`、`创建时间` 和 `隐藏` 不需要放进日常 Form。另建一个“管理”表格视图展示全部字段，并按 `发布时间`、`创建时间` 倒序，便于修正日期或隐藏记录。
-
-如果流水账只供自己使用，请保持数据库和 Form 为工作区私有、关闭匿名响应，不要公开分享 Form 链接。Notion 的 Form 创建与问题设置可参考 [官方 Forms 指南](https://www.notion.com/help/guides/use-forms-to-collect-organize-and-act-on-responses-in-notion)。
-
-#### 2.4 迁移旧版流水账
-
-首次安装可以跳过本节。旧版文章型流水账需要把正文映射到新属性，不能只移动 Page：
-
-- 第一段或核心观点 → `内容`；
-- 其余文字 → `补充内容`；
-- 图片、视频、音频 → `素材`；
-- YouTube 等地址 → `嵌入链接`；
-- 原发布日期 → `发布时间`；
-- `隐藏` 保持未勾选。
-
-确认新数据库构建结果正确后，把文章数据库中的旧流水账移出或取消“已发布”。迁移 Page 时可以保留旧正文作为备份；网站不会读取它。
-
-#### 2.5 创建只读 Integration
-
-1. 在 Notion 创建 Internal Integration，只授予读取内容所需权限；
-2. 分别打开文章数据库和流水账数据库，通过右上角菜单的 `Add connections` 共享给同一个 Integration；
-3. 在 `Manage data sources` 中分别复制两个 Data Source ID；
-4. 保留 Integration Token，下一步只写入本机 `.env`。
-
-如果 Integration 没有访问数据库，Notion 查询会返回 404；读取 Data Source 需要 read content 权限。
-
-### 3. 填写本机环境变量
-
-复制环境变量模板并限制文件权限：
-
-```bash
-cp .env.example .env
-chmod 600 .env
-```
-
-```dotenv
-NOTION_TOKEN=ntn_xxx
-NOTION_DATA_SOURCE_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-NOTION_JOURNAL_DATA_SOURCE_ID=yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy
-ALLOW_EMPTY_SITE=false
-
-CLOUDFLARE_PAGES_PROJECT=my-portfolio
-CLOUDFLARE_API_TOKEN=
-CLOUDFLARE_ACCOUNT_ID=
-```
-
-`.env` 已被 Git 忽略。`NOTION_DATA_SOURCE_ID` 对应文章数据库，`NOTION_JOURNAL_DATA_SOURCE_ID` 对应流水账数据库。`ALLOW_EMPTY_SITE=true` 只允许文章数据库暂时为空；正式开发、构建和部署仍必须提供两个 Data Source ID。
-
-本机交互式部署可以把 Cloudflare Token 与账户 ID 留空，稍后使用 Wrangler OAuth。CI 或无浏览器环境必须安全提供 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`，不要把真实值写进仓库文件。
-
-### 4. 运行真实内容并验证
-
-先验证配置，再启动真实内容开发服务器：
-
-```bash
-npm run validate:site-config
-npm run dev
-```
-
-生成并检查真实生产产物：
-
-```bash
-npm run build
-npm run verify:dist
-npm run preview
-```
-
-至少检查首页四个入口、流水账列表和一篇文章详情。正式输出位于 `dist/`，此时访客侧已经不再依赖 Notion。
-
-### 5. 部署到 Cloudflare Pages
-
-项目使用 [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)：由本机或 CI 生成 `dist/` 后交给 Wrangler 上传，不要求 Cloudflare 访问 Git 仓库。
-
-#### 首次部署
-
-先在 `.env` 填写当前 Cloudflare 账户中尚未使用的项目名：
-
-```dotenv
-CLOUDFLARE_PAGES_PROJECT=my-portfolio
-```
-
-桌面环境可以使用 OAuth：
-
-```bash
-npm run cloudflare:login
-npm run pages:create
-npm run deploy
-```
-
-CI 或无浏览器环境需要生成不入库的 `site.config.mjs`，并通过 CI Secret 提供：
-
-- `NOTION_TOKEN`；
-- `NOTION_DATA_SOURCE_ID`；
-- `NOTION_JOURNAL_DATA_SOURCE_ID`；
-- `CLOUDFLARE_API_TOKEN`；
-- `CLOUDFLARE_ACCOUNT_ID`。
-
-仓库自带的 GitHub Actions 只执行无密钥 fixture 测试，不会部署生产站点。
-
-`pages:create` 使用 `main` 作为生产分支。项目已经存在时不要重复创建，确认 `.env` 项目名后直接运行 `npm run deploy`。
-
-macOS 也可以双击 [`deploy.command`](./deploy.command)。它会检查 Node.js、两个 Notion Data Source、Cloudflare 项目和本机配置，必要时安装依赖并引导 OAuth 登录，最后调用同一套部署流程。
-
-#### 部署流水线
+也可以把安装、配置和发布交给能操作终端的 Coding Agent。把下面这段话发给它：
 
 ```text
-npm test（无凭据双模型 fixture）
-  → npm run build（只注入 Notion Token 与两个 Data Source ID）
-  → npm run verify:dist（使用临时密钥清单扫描真实产物）
-  → wrangler pages deploy（只注入 Cloudflare 凭据）
+请按照 https://github.com/shaun17/PageComet 的 README 和 docs/agent-deploy.md，在我的环境中完成 PageComet 的安装、配置、测试与 Cloudflare Pages 发布。不要把任何密钥或个人配置提交到 Git；需要 Notion、Cloudflare 登录或个人资料时，只向我索取当前步骤必需的信息。完成后验证正式地址，并汇报测试、构建、部署和线上检查结果。
 ```
 
-部署脚本不会把 Notion Token、两个 Data Source ID 或其他未知环境变量传给 Wrangler。Notion 与 Cloudflare 凭据的原值及常见编码表示都会参与最终产物扫描。任一步骤失败都会中止，不会上传未通过检查的站点。
+Agent 只在 Notion、Cloudflare 授权和个人资料处需要你参与。它的执行步骤和完成标准写在 [`docs/agent-deploy.md`](docs/agent-deploy.md)。
 
-Direct Upload 项目创建后不能直接切换为 Cloudflare Git integration；若需要由 Cloudflare 监听 Git 推送，应另建 Git integration 项目。
+## 快速开始
 
-#### 自定义域名
+从示例站到自己的网站，需要一个 Notion 工作区和一个 Cloudflare 账号。
 
-部署成功后，在 Cloudflare Pages 项目中添加 `site.config.mjs` 的 `origin` 域名，并按提示配置 DNS。仓库不会自动修改账户中的域名或 DNS。
+1. 复制两份配置文件，它们都不会被 Git 提交：
 
-## 日常命令
+   ```sh
+   cp site.config.example.mjs site.config.mjs
+   cp .env.example .env && chmod 600 .env
+   ```
 
-| 命令 | 用途 | 是否需要个人配置或密钥 |
-| --- | --- | --- |
-| `npm run dev:fixture` | 使用固定文章和流水账内容离线开发 | 否 |
-| `npm run build:fixture` | 生成可重复的测试站点 | 否 |
+2. 在 `site.config.mjs` 里填写名字、简介、联系方式和网址，见[创建本机站点配置](#创建本机站点配置)。
+3. 在 Notion 建好文章和流水账两个数据库，再建一个只读 Integration，见[准备两个 Notion 内容源](#准备两个-notion-内容源)。
+4. 把 Integration 密钥、两个 Data Source ID 和 Cloudflare 项目名填进 `.env`，见[环境变量](#环境变量)。
+5. 在本地查看真实内容：
+
+   ```sh
+   npm run validate:site-config
+   npm run dev
+   ```
+
+6. 登录 Cloudflare，创建项目并发布：
+
+   ```sh
+   npm run cloudflare:login
+   npm run pages:create    # 只在第一次运行
+   npm run deploy
+   ```
+
+## 日常更新
+
+内容改完后运行 `npm run deploy`，网站才会更新。
+
+| 想做的事 | 在哪里操作 |
+|---|---|
+| 发布文章 | 在文章数据库新建页面，填好字段和正文，把 `状态` 改为 `已发布` |
+| 下线文章 | 把 `状态` 改为 `草稿` 或 `归档` |
+| 调整文章顺序 | 勾选 `置顶`，或填写 `排序` |
+| 发一条流水账 | 填写 Notion 表单 |
+| 撤下一条流水账 | 勾选 `隐藏` |
+| 修改简介、联系方式、栏目名称 | 编辑 `site.config.mjs` |
+| 更换图标 | 替换 `public/favicon.svg` |
+
+首页每栏显示前四条，其余在“更多”里。文章按 `置顶`、`排序`、`发布日期` 的先后排列；流水账始终按日期倒序。
+
+## 配置参考
+
+### 创建本机站点配置
+
+`site.config.mjs` 存放会公开显示的信息，格式以 [`site.config.example.mjs`](site.config.example.mjs) 为准。启动时会逐项检查，写错会指出具体字段。
+
+| 键 | 说明 |
+|---|---|
+| `locale` | 页面语言标记，例如 `zh-CN`。不会翻译界面文字。 |
+| `timeZone` | IANA 时区，例如 `Asia/Shanghai`，决定流水账显示哪一天。 |
+| `origin` | 正式网址，必须是 HTTPS 且不带路径。没有域名时填 `https://<项目名>.pages.dev`。 |
+| `brand` | 名字、浏览器标题、分享标题、页首小字和默认描述。 |
+| `home` | 首页大标题、标题里的链接指向哪一栏、个人简介。 |
+| `contacts` | 联系方式。`external` 为 `true` 时在新标签页打开，且只能是网页地址。 |
+| `categories` | 四栏的名称、编号、说明，以及对应的 Notion 分类选项。 |
+| `designCredit` | 页脚的设计致谢。 |
+| `features.linkPreviews` | 是否抓取正文外链的标题和简介。 |
+| `content.legacyPageAliases` | 迁移过 Notion 页面时使用：`旧页面 ID → 新页面 ID`，让旧链接指向新文章。没有就留 `{}`。 |
+
+四栏的 `key` 固定为 `career`、`works`、`writing`、`journal`，不能增减或改名；`label` 等显示文字可以随意改。前三栏的 `notionOption` 要和文章数据库里 `分类` 的选项一致。
+
+### 准备两个 Notion 内容源
+
+文章和流水账各用一个数据库。字段名和类型必须与下表完全一致，多出来的字段不影响使用。
+
+#### 文章数据库
+
+| 字段 | Notion 类型 | 必填 | 规则 |
+|---|---|---|---|
+| `标题` | Title | 是 | 最多 100 个字符 |
+| `Slug` | Text | 是 | 网址的最后一段：小写字母、数字和中划线，最多 80 个字符，全站不能重复 |
+| `分类` | Select | 是 | 选项与 `career`、`works`、`writing` 的 `notionOption` 一致 |
+| `状态` | Select | 是 | 必须有 `草稿`、`已发布`、`归档` 三个选项，只发布 `已发布` |
+| `摘要` | Text | 是 | 最多 200 个字符 |
+| `发布日期` | Date | 是 | 用于显示和排序 |
+| `排序` | Number | 否 | 0–9999 的整数，越小越靠前；留空按 1000 处理 |
+| `置顶` | Checkbox | 否 | 排在最前 |
+| `外部链接` | URL | 否 | `http` 或 `https` 地址 |
+| `GitHub 仓库` | URL | 否 | 仓库首页，例如 `https://github.com/owner/repository` |
+| `标签` | Multi-select | 否 | 只能用于文稿，其他分类填写会让构建失败 |
+| `封面` | Files & media | 否 | 留空时使用 Notion 页面封面 |
+
+正文直接写在页面里，已发布的文章不能没有正文。
+
+#### 流水账数据库
+
+| 字段 | Notion 类型 | 谁来填 | 规则 |
+|---|---|---|---|
+| `内容` | Title | 必填 | 显示为普通文字，不是标题 |
+| `补充内容` | Text | 可选 | 换行会分成多段 |
+| `素材` | Files & media | 可选 | 图片、视频或音频，按上传顺序显示 |
+| `嵌入链接` | URL | 可选 | HTTPS 地址；YouTube、Vimeo、Loom 显示播放器，其他显示链接 |
+| `发布时间` | Date | 可选 | 补发旧内容时指定日期 |
+| `创建时间` | Created time | 自动 | `发布时间` 为空时使用 |
+| `隐藏` | Checkbox | 可选 | 勾选后不出现在网站上 |
+
+网站只读取这些字段，不读取流水账页面的正文。
+
+#### 私有 Form
+
+在流水账数据库里新增一个 Form 视图，按顺序放入 `内容`（必填）、`补充内容`、`素材`、`嵌入链接`。其余字段不用放进表单，需要改日期或隐藏时在表格视图里操作。
+
+只给自己用的话，保持私有 Form，不要开启匿名提交。创建方法见 [Notion 表单指南](https://www.notion.com/help/guides/use-forms-to-collect-organize-and-act-on-responses-in-notion)。
+
+#### 只读 Integration
+
+1. 在 Notion 创建 Internal Integration，只给读取内容的权限。
+2. 打开两个数据库，分别从右上角菜单用 `Add connections` 连接它。
+3. 在两个数据库的 `Manage data sources` 里各复制一个 Data Source ID。
+
+Data Source ID 不是浏览器地址里的 Database ID，两者的区别见 [Notion 文档](https://developers.notion.com/guides/data-apis/working-with-databases)。查询返回 404 时，通常是数据库还没有连接 Integration。
+
+### 环境变量
+
+`.env` 存放密钥和账号信息：
+
+| 变量 | 必填 | 说明 |
+|---|---|---|
+| `NOTION_TOKEN` | 是 | Integration 密钥，以 `ntn_` 或 `secret_` 开头 |
+| `NOTION_DATA_SOURCE_ID` | 是 | 文章数据库的 Data Source ID |
+| `NOTION_JOURNAL_DATA_SOURCE_ID` | 是 | 流水账数据库的 Data Source ID |
+| `ALLOW_EMPTY_SITE` | 否 | 默认 `false`：一篇已发布文章都没有时停止构建，避免权限出错把网站清空 |
+| `CLOUDFLARE_PAGES_PROJECT` | 发布时 | Pages 项目名：小写字母、数字和中划线，最多 58 个字符 |
+| `CLOUDFLARE_API_TOKEN` | 否 | 无法用浏览器登录时填写，例如 CI |
+| `CLOUDFLARE_ACCOUNT_ID` | 否 | 与 API Token 一起填写 |
+
+## 支持的内容
+
+| 内容 | 文章 | 流水账 |
+|---|---|---|
+| 段落、文字样式、链接 | ✓ | ✓ |
+| 四级标题、列表、待办、折叠、引用、标注、代码、表格、分栏、分隔线、同步块 | ✓ | — |
+| Mermaid 图表 ¹ | ✓ | — |
+| 图片：AVIF、GIF、JPEG、PNG、WebP，单个最大 10 MiB | ✓ | ✓ |
+| 视频：MP4、WebM，单个最大 25 MiB | ✓ | 仅 MP4 ² |
+| 音频：AAC、FLAC、M4A、MP3、Ogg、WAV、WebM，单个最大 25 MiB | ✓ | 除 WebM ² |
+| YouTube、Vimeo、Loom 播放器 | ✓ | ✓ |
+| 书签和外链摘要 | ✓ | ✓ ³ |
+| 公式 | 显示源码 | — |
+| 文件、PDF、子页面、子数据库、目录、面包屑 | 构建失败 | — |
+
+¹ 支持流程图、状态图、时序图、类图和 ER 图，其他类型显示源码。<br>
+² 只看文件名无法判断 WebM 是视频还是音频，所以流水账遇到它会停止构建。<br>
+³ 流水账没有书签块；文字里的外链同样会生成摘要。
+
+遇到不支持的块时，构建会停下来并指出是哪篇文章、哪种块，不会悄悄丢掉内容。
+
+## 部署
+
+`npm run deploy` 依次执行四步，任何一步失败都不会上传：
+
+1. 用示例内容跑完整测试。
+2. 从 Notion 读取真实内容，生成 `dist/`。
+3. 检查 `dist/`：有没有密钥、Notion 临时链接、远程图片、缺失或损坏的媒体、超过 25 MiB 的文件。
+4. 用 Wrangler 上传到 Cloudflare Pages。
+
+在 macOS 上也可以双击 [`deploy.command`](deploy.command)，它会先检查 Node.js 版本和配置，缺依赖时自动安装，没有登录 Cloudflare 时打开授权页面。
+
+**自定义域名**：首次发布后，在 Cloudflare Pages 项目里添加域名并按提示配置 DNS，再把 `site.config.mjs` 的 `origin` 改成它并重新发布。
+
+**在 CI 里发布**：仓库自带的 GitHub Actions 只跑测试，不会发布。自己搭建时，需要在运行前生成 `site.config.mjs`，并用 Secret 提供上面的环境变量，包括 Cloudflare 的 API Token 和账户 ID。
+
+## 凭据与联网
+
+| 凭据 | 用途 | 发布时传给 |
+|---|---|---|
+| Notion 密钥与 Data Source ID | 构建时读取内容 | 构建步骤，不传给 Wrangler |
+| Cloudflare API Token 与账户 ID | 上传网站 | Wrangler，不传给构建步骤 |
+
+上传前，`npm run deploy` 会在产物里查找这些凭据的真实值，以及它们的 URL、Base64、十六进制等编码形式。单独运行 `npm run verify:dist` 时没有真实值可比对，只检查密钥格式和临时链接。
+
+构建时会访问 Notion、正文引用的图片和网页，并通过 Cloudflare 的公共 DNS 确认这些地址不在内网。把 `features.linkPreviews` 设为 `false` 可以不抓取外链网页。
+
+访客打开网站时，页面、字体、图片和 Notion 上传的媒体都来自你自己的域名。只有嵌入的 YouTube、Vimeo、Loom 播放器和外链音视频会连接第三方。
+
+## 开发
+
+### 命令
+
+| 命令 | 用途 | 需要个人配置 |
+|---|---|---|
+| `npm run dev:fixture` | 用示例内容启动开发服务器 | 否 |
+| `npm run build:fixture` | 用示例内容生成网站 | 否 |
 | `npm run check` | Astro 与 TypeScript 类型检查 | 否 |
-| `npm test` | 类型检查、fixture 构建、完整测试和产物校验 | 否 |
-| `npm run dev` | 从两个 Notion Data Source 读取真实内容并启动 Astro | 是 |
-| `npm run validate:site-config` | 验证本机个人配置存在且结构有效 | 是 |
-| `npm run build` | 从 Notion 生成生产 `dist/` | 是 |
-| `npm run verify:dist` | 检查文件大小、哈希、引用、临时地址和凭据 | 构建后执行 |
-| `npm run preview` | 本地预览当前 `dist/` | 构建后执行 |
-| `npm run pages:dev` | 构建真实内容并用 Wrangler 本地运行 Pages | 是 |
-| `npm run cloudflare:login` | 使用浏览器登录 Cloudflare | Cloudflare 账户 |
-| `npm run pages:create` | 按 `.env` 创建 Direct Upload 项目，只需执行一次 | 是 |
-| `npm run deploy` | 测试、真实构建、安全校验并上传生产站点 | 是 |
+| `npm test` | 仓库检查、类型检查、示例构建、全部测试和产物检查 | 否 |
+| `npm run dev` | 用 Notion 内容启动开发服务器 | 是 |
+| `npm run validate:site-config` | 检查 `site.config.mjs` | 是 |
+| `npm run build` | 用 Notion 内容生成 `dist/` | 是 |
+| `npm run verify:dist` | 检查 `dist/` | 先构建 |
+| `npm run preview` | 本地预览 `dist/` | 先构建 |
+| `npm run pages:dev` | 构建后用 Wrangler 在本地模拟 Pages | 是 |
+| `npm run cloudflare:login` | 用浏览器登录 Cloudflare | Cloudflare 账号 |
+| `npm run pages:create` | 按 `.env` 里的名字创建 Pages 项目 | 是 |
+| `npm run deploy` | 测试、构建、检查并发布 | 是 |
 
-fixture、类型检查和 GitHub Actions 在没有个人配置时使用 Alice 示例，因此 Fork 后无需任何 Secret 即可验证工程。`npm run dev`、`npm run build` 和 `npm run deploy` 会检查本机 `site.config.mjs`。
-
-## 从旧版本升级
-
-已经使用旧版 PageComet 时，合并新代码后依次检查：
-
-1. 在本机 `site.config.mjs` 增加有效的 `timeZone`；
-2. 创建独立流水账数据库和私有 Form；
-3. 在 `.env` 增加 `NOTION_JOURNAL_DATA_SOURCE_ID`；
-4. 把旧流水账正文映射到新数据库属性；
-5. 确保文章数据库不再包含已发布流水账；
-6. 运行真实构建，确认条目数量、日期、文字和媒体后再部署。
-
-## 项目结构
+### 目录结构
 
 ```text
-.
-├── .env.example                 # Notion 与 Cloudflare 私密配置模板
-├── site.config.example.mjs      # 可安全提交的虚构公开配置
-├── site.config.mjs              # 被 Git 忽略的本机公开配置
-├── docs/
-│   └── agent-deploy.md          # Agent 自动安装部署执行清单
-├── src/
-│   ├── config/                  # 配置校验、分类契约和站点域名判断
-│   ├── content/                 # 双数据源编排、内链、外链摘要和 fixture
-│   ├── lib/notion/              # API 客户端、文章/流水账解析、媒体本地化
-│   ├── lib/journal-time.ts      # 流水账时区排序与时间展示
-│   ├── lib/network/             # 只允许访问公网的安全请求层
-│   ├── components/              # 页面、时间流和 Notion 块组件
-│   ├── layouts/                 # HTML、SEO 和分享元数据
-│   ├── pages/                   # 首页、分类、文章、流水账和 404 路由
-│   └── styles/                  # 全站样式
-├── scripts/
-│   ├── deploy/                  # 部署环境隔离和子进程执行
-│   ├── deploy.mjs               # 测试、真实构建、校验、上传编排
-│   └── verify-static-output.mjs # 最终静态产物安全校验
-├── public/                      # 图标、字体、许可和 Pages 响应头
-├── tests/                       # 单元、内容、安全和最终 HTML 验收测试
-└── .github/workflows/           # 不读取个人密钥的 fixture CI
+src/config/        站点配置的校验与读取
+src/lib/notion/    Notion 接口、字段校验、正文解析、媒体下载
+src/lib/network/   只允许访问公网的请求层
+src/content/       内容整理、站内链接、外链摘要、Mermaid 与示例内容
+src/components/    页面组件和 Notion 块组件
+src/pages/         首页、栏目、文章、流水账、404、sitemap、robots
+scripts/           发布、产物检查、仓库检查等脚本
+tests/             单元测试和页面验收测试
 ```
 
-## 内容与安全边界
+### 参与贡献
 
-- Notion 内容不是实时同步；修改后需要重新构建部署；
-- 文章可以使用 Page 正文块，流水账只读取数据库属性；
-- 流水账按 `发布时间` 或站点时区下的 `创建时间` 倒序展示；
-- 流水账文字过长时自动折叠，素材不会随文字折叠；
-- 图片最大 10 MiB，视频和音频最大 25 MiB；Cloudflare Pages 单文件上限为 25 MiB；
-- Form 素材支持 AVIF、GIF、JPEG、PNG、WebP 图片，MP4 视频，以及 AAC、FLAC、M4A、MP3、Ogg、WAV 音频；
-- Form 的 WebM 无法仅凭 Files 属性可靠区分音频或视频，因此会阻止构建；文章正文中类型明确的 WebM 视频或音频仍受支持；
-- Notion 临时媒体会下载到 `notion-assets/`，文件名由 SHA-256 内容哈希生成；
-- 嵌入链接必须是 HTTPS；YouTube、Vimeo、Loom 使用播放器，其他地址降级为普通链接；
-- 外部抓取拒绝 localhost、私网、链路本地、云元数据、含凭据地址、异常端口和不安全重定向；
-- 外链摘要抓取失败只降级当前链接；媒体下载、内容契约或凭据扫描失败会阻止发布；
-- GitHub Actions 的 fixture CI 不需要仓库 Secret，也不会访问个人 Notion；
-- Git 只跟踪 `.env.example` 和 `site.config.example.mjs`，个人 `.env` 与 `site.config.mjs` 均被忽略。
+从最新的 `main` 创建 `contrib/<功能名>` 分支，只提交不依赖个人内容的通用改动，`npm test` 通过后提交 PR。完整约定见 [`AGENTS.md`](AGENTS.md)。
 
-Cloudflare 当前 Pages 限制可查看 [官方 Limits](https://developers.cloudflare.com/pages/platform/limits/)。
+## 从旧版升级
+
+早期版本把流水账放在文章数据库里，现在需要迁出来，否则构建会停止：
+
+1. 按上面的说明建好流水账数据库和表单。
+2. 把旧流水账的正文搬到字段里：文字放 `内容` 和 `补充内容`，图片、视频、音频放 `素材`，视频网址放 `嵌入链接`，原日期放 `发布时间`。
+3. 把文章数据库里的旧流水账移走，或取消 `已发布`。
+4. 在 `site.config.mjs` 里补上 `timeZone`，在 `.env` 里补上 `NOTION_JOURNAL_DATA_SOURCE_ID`。
+5. 运行 `npm run build` 和 `npm run preview`，核对条目后再发布。
+
+## 当前限制
+
+- 不会自动同步。在 Notion 改完内容，要重新发布才会生效。
+- 栏目固定为四个，不能增减。
+- 界面固定文字（如“更多”）是中文，修改 `locale` 不会翻译。
+- 流水账没有单条页面，首页的条目会跳到流水账页的对应位置。
+- 公式只显示源码，不会排版。
+- 外链视频和音频不会下载，源地址失效后就无法播放。
+- 没有现成的 Notion 模板可以复制，两个数据库需要按字段表手动创建。
+- 使用 Cloudflare Pages 的 [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)，这类项目不能再改成由 Cloudflare 监听 Git 推送；需要时要另建项目。
+
+## 致谢
+
+- 设计灵感来自 [Ryo Lu](https://ryo.lu/)。
+- 字体使用 [Geist 与 Geist Mono](https://github.com/vercel/geist-font)，遵循 [SIL Open Font License 1.1](public/fonts/OFL.txt)。
 
 ## 许可证
 
-项目代码使用 [MIT License](./LICENSE)。
-
-仓库内 Geist 与 Geist Mono 字体由 Geist Project Authors 提供，使用 SIL Open Font License 1.1。完整许可见 [`public/fonts/OFL.txt`](./public/fonts/OFL.txt)，第三方说明见 [`THIRD_PARTY_NOTICES`](./THIRD_PARTY_NOTICES)。
-
-设计致谢默认保留在站点页脚：Design inspired by [Ryo Lu](https://ryo.lu/) ↗。
+代码使用 [MIT](LICENSE) 许可证，第三方说明见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。
