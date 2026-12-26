@@ -33,7 +33,7 @@ PageComet 是一个个人网站模板。文章写在 Notion 数据库里，随�
 网站分四栏：职业经历、个人作品、文稿、流水账。前三栏是有独立页面的文章，流水账是集中在一页、按时间排列的短内容。
 
 <p align="center">
-  <img src="docs/images/home.png" alt="PageComet 示例站首页" width="720">
+  <img src="docs/images/home.png" alt="PageComet 示例站首页" width="800">
 </p>
 
 上图是仓库自带的示例内容。[wenren.cc](https://wenren.cc) 是用它搭建并加了个人功能的真实网站。
